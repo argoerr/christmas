@@ -1,28 +1,215 @@
-<!-- ... existing code ... -->
-        /* On narrow portrait phones (e.g. iPhone 16), preserve the full 1200x720 scene aspect ratio so nothing is cropped */
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>merry christmas.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --wall-top: #f2eadc;
+            --wall-bottom: #e5d8c2;
+            --floor-light: #c8a882;
+            --floor-dark: #9e7b56;
+            --ink: #3c2f24;
+            --cream: #faf5eb;
+            --gold: #f5c96b;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: #2b2119;
+            font-family: 'Inter', sans-serif;
+            color: var(--ink);
+            user-select: none;
+        }
+
+        /* =========================================================
+           GINGERBREAD LOADING SCREEN
+        ========================================================= */
+        #loadingScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 42%, #f4ebdc 0%, #e4d4bc 70%, #d3bea0 100%);
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+            cursor: pointer;
+            padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+        }
+        #loadingScreen.hidden-loader {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .ginger-bob {
+            animation: gingerBob 2.2s ease-in-out infinite;
+            transform-origin: center;
+            filter: drop-shadow(0 14px 20px rgba(72, 46, 26, 0.22));
+        }
+        @keyframes gingerBob {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .loader-bar {
+            width: 150px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(94, 66, 44, 0.16);
+            overflow: hidden;
+            margin-top: 22px;
+        }
+        .loader-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 999px;
+            background: #8f4f32;
+            animation: loaderFill 1.8s ease-out forwards;
+        }
+        @keyframes loaderFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* =========================================================
+           HEADER (CLEAR OF TREE STAR)
+        ========================================================= */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            padding: calc(14px + env(safe-area-inset-top)) 20px 8px;
+            text-align: center;
+            pointer-events: none;
+        }
+        .top-header h1 {
+            margin: 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            font-size: clamp(1.75rem, 4.2vw, 2.55rem);
+            letter-spacing: 0.04em;
+            color: #3f3023;
+            text-shadow: 0 1px 0 rgba(255, 250, 240, 0.75);
+            line-height: 1.05;
+        }
+        .top-header p {
+            margin: 3px 0 0;
+            font-size: clamp(0.72rem, 1.8vw, 0.85rem);
+            letter-spacing: 0.08em;
+            color: rgba(74, 56, 41, 0.78);
+            text-transform: lowercase;
+        }
+
+        /* =========================================================
+           FULL-VIEWPORT ROOM & MOBILE HORIZONTAL SCROLLER
+        ========================================================= */
+        .scene-scroll {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            height: 100svh;
+            height: 100dvh;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+            overscroll-behavior-x: contain;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e6d9c4;
+            scrollbar-width: none;
+        }
+        .scene-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .room-svg {
+            display: block;
+            flex-shrink: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Narrow portrait phones (iPhone 16, Samsung Galaxy, etc.) */
         @media (max-width: 900px) and (orientation: portrait) {
+            .scene-scroll {
+                justify-content: flex-start;
+            }
             .room-svg {
                 width: auto;
                 min-width: 100vw;
                 height: 100vh;
+                height: 100svh;
                 height: 100dvh;
                 aspect-ratio: 1200 / 720;
                 max-width: none;
             }
+            /* Hide side table + music box on narrow portrait phones so tree & gifts stay centered */
+            #sideTableGroup {
+                display: none;
+            }
+            .swipe-hint {
+                display: flex;
+            }
         }
 
-        /* Ensure clean framing on PC / landscape screens */
+        /* PC & landscape screens */
         @media (min-width: 901px), (orientation: landscape) {
             .room-svg {
                 width: 100%;
                 height: 100%;
                 max-width: 100vw;
                 max-height: 100dvh;
-                object-fit: cover;
+            }
+            .swipe-hint {
+                display: none;
             }
         }
 
-        /* Full-viewport evenly distributed snowfall layer (soft organic snow dots, less artificial) */
+        .swipe-hint {
+            position: fixed;
+            bottom: calc(16px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(60, 47, 36, 0.62);
+            color: #faf5eb;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            pointer-events: none;
+            backdrop-filter: blur(6px);
+            transition: opacity 0.5s ease;
+        }
+        .swipe-hint.hidden-hint {
+            opacity: 0;
+        }
+
+        /* =========================================================
+           ORGANIC FULL-SCREEN SNOWFALL
+        ========================================================= */
         .snow-layer {
             position: fixed;
             inset: 0;
@@ -38,7 +225,6 @@
             border-radius: 50%;
             background: radial-gradient(circle, rgba(255, 252, 245, 0.95) 0%, rgba(255, 248, 232, 0.35) 60%, rgba(255, 248, 232, 0) 100%);
             pointer-events: none;
-            user-select: none;
             will-change: transform;
             animation-name: snowFallSpread;
             animation-timing-function: linear;
@@ -48,24 +234,601 @@
             filter: blur(1.2px);
         }
         @keyframes snowFallSpread {
-            0% {
-                transform: translate3d(0, -8vh, 0);
+            0% { transform: translate3d(0, -8vh, 0); }
+            35% { transform: translate3d(calc(var(--drift, 24px) * 0.6), 35vh, 0); }
+            70% { transform: translate3d(var(--drift, 24px), 72vh, 0); }
+            100% { transform: translate3d(calc(var(--drift, 24px) * -0.4), 110vh, 0); }
+        }
+
+        /* =========================================================
+           INTERACTIVE TREE STAR (STATIC, NO WOBBLE)
+        ========================================================= */
+        .star-clickable {
+            cursor: pointer;
+            touch-action: pan-x pan-y;
+        }
+        .star-aura {
+            transition: opacity 0.35s ease, fill 0.35s ease;
+        }
+        .bulb-glow {
+            transition: fill 0.35s ease, opacity 0.35s ease;
+        }
+        .bulb-halo {
+            transition: fill 0.35s ease, opacity 0.35s ease;
+        }
+
+        /* Light mode animations */
+        .lights-twinkle .bulb-item:nth-child(odd) {
+            animation: twinkleOdd 1.25s ease-in-out infinite;
+        }
+        .lights-twinkle .bulb-item:nth-child(even) {
+            animation: twinkleEven 1.55s ease-in-out infinite;
+        }
+        @keyframes twinkleOdd {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+        @keyframes twinkleEven {
+            0%, 100% { opacity: 0.35; }
+            50% { opacity: 1; }
+        }
+
+        .lights-cascade .bulb-item {
+            animation: cascadeGlow 1.6s ease-in-out infinite;
+        }
+        @keyframes cascadeGlow {
+            0%, 100% { opacity: 1; }
+            45% { opacity: 0.32; }
+        }
+
+        .lights-off .bulb-glow {
+            fill: #6a5f53 !important;
+            opacity: 0.45 !important;
+        }
+        .lights-off .bulb-halo {
+            opacity: 0 !important;
+        }
+        .lights-off .star-aura {
+            opacity: 0.12 !important;
+        }
+
+        /* =========================================================
+           CLICKABLE GLOWING PRESENTS (OBVIOUS & SMOOTH CLOSE)
+        ========================================================= */
+        .gift-clickable {
+            cursor: pointer;
+            touch-action: pan-x pan-y;
+            animation: giftPulseGlow 2.4s ease-in-out infinite;
+            transition: transform 0.25s ease;
+        }
+        .gift-clickable:hover {
+            transform: translateY(-3px);
+        }
+        @keyframes giftPulseGlow {
+            0%, 100% {
+                filter: drop-shadow(0 0 6px rgba(248, 206, 108, 0.55)) drop-shadow(0 0 14px rgba(245, 186, 72, 0.28));
             }
-            35% {
-                transform: translate3d(calc(var(--drift, 24px) * 0.6), 35vh, 0);
-            }
-            70% {
-                transform: translate3d(var(--drift, 24px), 72vh, 0);
-            }
-            100% {
-                transform: translate3d(calc(var(--drift, 24px) * -0.4), 110vh, 0);
+            50% {
+                filter: drop-shadow(0 0 12px rgba(255, 218, 122, 0.92)) drop-shadow(0 0 24px rgba(245, 186, 72, 0.52));
             }
         }
-<!-- ... existing code ... -->
+        .gift-ring {
+            animation: ringBreath 2.4s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        @keyframes ringBreath {
+            0%, 100% { opacity: 0.42; transform: scale(0.96); }
+            50% { opacity: 0.92; transform: scale(1.04); }
+        }
+        .gift-sparkle {
+            animation: sparkleTwinkle 1.8s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        @keyframes sparkleTwinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.65); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* Gift lid open/close transitions — never gets stuck */
+        .gift-lid {
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-box: fill-box;
+            transform-origin: left bottom;
+        }
+        .gift-clickable.is-open .gift-lid {
+            transform: translateY(-22px) rotate(-18deg);
+        }
+
+        /* =========================================================
+           MUSIC BOX WINDER KEY (FIXED PIVOT)
+        ========================================================= */
+        .music-box-group {
+            cursor: pointer;
+            touch-action: pan-x pan-y;
+        }
+        .winder-bow {
+            transform-box: view-box;
+            transform-origin: 0px 0px;
+        }
+        .music-box-group.is-playing .winder-bow {
+            animation: winderSpin 3.4s linear infinite;
+        }
+        @keyframes winderSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* =========================================================
+           POLAROID MODAL
+        ========================================================= */
+        #polaroidModal {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(34, 24, 17, 0.56);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+        #polaroidModal.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .polaroid-card {
+            width: min(340px, 92vw);
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: #fcf9f2;
+            padding: 14px 14px 20px;
+            border-radius: 6px;
+            box-shadow: 0 24px 60px rgba(24, 16, 10, 0.42);
+            transform: translateY(16px) scale(0.96);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+        #polaroidModal.open .polaroid-card {
+            transform: translateY(0) scale(1);
+        }
+        .polaroid-note {
+            width: 100%;
+            min-height: 76px;
+            margin-top: 12px;
+            border: 1px dashed rgba(90, 68, 48, 0.25);
+            border-radius: 4px;
+            background: transparent;
+            padding: 8px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.28rem;
+            line-height: 1.3;
+            color: #3c2f24;
+            resize: vertical;
+            outline: none;
+        }
+        .polaroid-note:focus {
+            border-color: rgba(143, 79, 50, 0.55);
+        }
+    </style>
+</head>
+<body>
     <!-- Optional GitHub MP3 audio file: place "music.mp3" beside index.html -->
     <audio id="bgMusic" src="./music.mp3" loop preload="auto" playsinline></audio>
+
+    <!-- Organic full-viewport snowfall -->
     <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
-<!-- ... existing code ... -->
+
+    <!-- Gingerbread Loading Screen -->
+    <div id="loadingScreen" onclick="dismissLoader(true)" role="button" aria-label="Tap to enter">
+        <svg class="ginger-bob" width="112" height="128" viewBox="0 0 112 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Body & limbs -->
+            <path d="M56 10C41 10 31 20 31 33C31 41 35 48 41 52L18 62C11 65 9 73 12 79C15 85 22 87 28 84L40 78V106C40 115 47 121 54 121C58 121 60 118 60 114V98H52H60V114C60 118 62 121 66 121C73 121 80 115 80 106V78L92 84C98 87 105 85 108 79C111 73 109 65 102 62L79 52C85 48 89 41 89 33C89 20 79 10 56 10Z" fill="#b47140" stroke="#7d4a25" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Icing cuffs -->
+            <path d="M22 68C25 71 29 70 31 74" stroke="#fff9ef" stroke-width="4" stroke-linecap="round"/>
+            <path d="M98 68C95 71 91 70 89 74" stroke="#fff9ef" stroke-width="4" stroke-linecap="round"/>
+            <path d="M41 101C45 105 49 100 53 104" stroke="#fff9ef" stroke-width="4" stroke-linecap="round"/>
+            <path d="M67 104C71 100 75 105 79 101" stroke="#fff9ef" stroke-width="4" stroke-linecap="round"/>
+            <!-- Face -->
+            <circle cx="48" cy="30" r="3.2" fill="#3a2415"/>
+            <circle cx="72" cy="30" r="3.2" fill="#3a2415"/>
+            <ellipse cx="42" cy="37" rx="4.5" ry="2.8" fill="#df7a6a" opacity="0.72"/>
+            <ellipse cx="78" cy="37" rx="4.5" ry="2.8" fill="#df7a6a" opacity="0.72"/>
+            <path d="M51 39C55 44 65 44 69 39" stroke="#fff9ef" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Crimson bow tie -->
+            <path d="M50 53L60 58L50 63Z" fill="#a83333"/>
+            <path d="M70 53L60 58L70 63Z" fill="#a83333"/>
+            <circle cx="60" cy="58" r="3" fill="#c94b4b"/>
+            <!-- Buttons -->
+            <circle cx="60" cy="74" r="3.8" fill="#fff9ef"/>
+            <circle cx="60" cy="87" r="3.8" fill="#a83333"/>
+        </svg>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:1.55rem; font-weight:600; color:#4b3727; margin-top:14px; letter-spacing:0.04em;">
+            merry christmas.
+        </div>
+        <div style="font-size:0.75rem; letter-spacing:0.12em; color:#7c5d43; margin-top:4px; text-transform:lowercase;">
+            tap to enter
+        </div>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+
+    <!-- Header -->
+    <header class="top-header">
+        <h1>merry christmas.</h1>
+        <p>tap a glowing gift or the star</p>
+    </header>
+
+    <!-- Scrollable Room Scene -->
+    <main class="scene-scroll" id="sceneScroll">
+        <svg class="room-svg" id="roomSvg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Wall & floor gradients -->
+                <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f3ebde"/>
+                    <stop offset="100%" stop-color="#e3d5be"/>
+                </linearGradient>
+                <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#c3a17a"/>
+                    <stop offset="100%" stop-color="#9e7a54"/>
+                </linearGradient>
+                <radialGradient id="rugGrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#efe5d5"/>
+                    <stop offset="80%" stop-color="#e2d3bc"/>
+                    <stop offset="100%" stop-color="#d4c2a6"/>
+                </radialGradient>
+                <radialGradient id="treeHalo" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="#ffe7a8" stop-opacity="0.34"/>
+                    <stop offset="100%" stop-color="#ffe7a8" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="foliageDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2e543f"/>
+                    <stop offset="100%" stop-color="#1e3c2c"/>
+                </linearGradient>
+                <linearGradient id="foliageMid" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3c694f"/>
+                    <stop offset="100%" stop-color="#284c38"/>
+                </linearGradient>
+                <linearGradient id="foliageLight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4d7e60"/>
+                    <stop offset="100%" stop-color="#345c44"/>
+                </linearGradient>
+                <linearGradient id="wickerGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8c6239"/>
+                    <stop offset="35%" stop-color="#b58656"/>
+                    <stop offset="68%" stop-color="#a27446"/>
+                    <stop offset="100%" stop-color="#7a532f"/>
+                </linearGradient>
+                <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffe8a3"/>
+                    <stop offset="55%" stop-color="#e5b34b"/>
+                    <stop offset="100%" stop-color="#b88224"/>
+                </linearGradient>
+                <linearGradient id="woodBoxGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8c5a37"/>
+                    <stop offset="100%" stop-color="#5d381e"/>
+                </linearGradient>
+                <radialGradient id="bulbHaloAmber" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe8a3" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#f7b94a" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+
+            <!-- Room Wall & Baseboard -->
+            <rect x="0" y="0" width="1200" height="510" fill="url(#wallGrad)"/>
+            <rect x="0" y="486" width="1200" height="24" fill="#d8c8af"/>
+            <line x1="0" y1="486" x2="1200" y2="486" stroke="#c5b296" stroke-width="2"/>
+
+            <!-- Subtle vertical wallpaper panels -->
+            <g stroke="#d8c8b0" stroke-width="1" opacity="0.45">
+                <line x1="160" y1="0" x2="160" y2="486"/>
+                <line x1="340" y1="0" x2="340" y2="486"/>
+                <line x1="520" y1="0" x2="520" y2="486"/>
+                <line x1="700" y1="0" x2="700" y2="486"/>
+                <line x1="880" y1="0" x2="880" y2="486"/>
+                <line x1="1060" y1="0" x2="1060" y2="486"/>
+            </g>
+
+            <!-- Cozy Window on left wall -->
+            <g transform="translate(88, 128)">
+                <rect x="-8" y="-8" width="176" height="250" rx="4" fill="#dfd1bc"/>
+                <rect x="0" y="0" width="160" height="232" rx="2" fill="#2c3e55"/>
+                <!-- Subtle moon & stars in window -->
+                <circle cx="122" cy="46" r="14" fill="#f7e8bd" opacity="0.9"/>
+                <circle cx="38" cy="36" r="1.8" fill="#fff7e2" opacity="0.8"/>
+                <circle cx="72" cy="64" r="1.4" fill="#fff7e2" opacity="0.65"/>
+                <circle cx="48" cy="106" r="1.5" fill="#fff7e2" opacity="0.7"/>
+                <circle cx="110" cy="118" r="1.3" fill="#fff7e2" opacity="0.55"/>
+                <!-- Window panes -->
+                <rect x="76" y="0" width="8" height="232" fill="#efe6d6"/>
+                <rect x="0" y="112" width="160" height="8" fill="#efe6d6"/>
+                <rect x="0" y="0" width="160" height="232" fill="none" stroke="#efe6d6" stroke-width="10"/>
+                <!-- Sill -->
+                <rect x="-14" y="232" width="188" height="14" rx="3" fill="#f2e9da"/>
+            </g>
+
+            <!-- Wood Floor -->
+            <rect x="0" y="510" width="1200" height="210" fill="url(#floorGrad)"/>
+            <g stroke="#8e6b48" stroke-width="1.2" opacity="0.32">
+                <line x1="0" y1="546" x2="1200" y2="546"/>
+                <line x1="0" y1="588" x2="1200" y2="588"/>
+                <line x1="0" y1="636" x2="1200" y2="636"/>
+                <line x1="0" y1="690" x2="1200" y2="690"/>
+            </g>
+
+            <!-- Woven Cream Rug -->
+            <ellipse cx="600" cy="596" rx="340" ry="68" fill="rgba(68,46,24,0.18)"/>
+            <ellipse cx="600" cy="592" rx="334" ry="64" fill="url(#rugGrad)" stroke="#cbb699" stroke-width="3"/>
+            <ellipse cx="600" cy="592" rx="304" ry="52" fill="none" stroke="#b99f7f" stroke-width="1.5" stroke-dasharray="6 6"/>
+
+            <!-- Soft ambient glow behind tree -->
+            <ellipse cx="600" cy="360" rx="220" ry="220" fill="url(#treeHalo)"/>
+
+            <!-- =========================================================
+                 CHRISTMAS TREE (SCALED 0.84 FROM BASE SO STAR CLEARS HEADER)
+            ========================================================= -->
+            <g id="christmasTree" transform="translate(600, 560) scale(0.84) translate(-600, -560)">
+                <!-- Contact shadow on rug -->
+                <ellipse cx="600" cy="574" rx="152" ry="26" fill="rgba(48,32,18,0.28)"/>
+
+                <!-- Rustic Burlap & Woven Wicker Tree Collar -->
+                <g transform="translate(600, 520)">
+                    <rect x="-26" y="-22" width="52" height="36" fill="#6d4c31"/>
+                    <!-- Burlap drape -->
+                    <path d="M-46 6 Q0 -12 46 6 L54 34 Q0 44 -54 34 Z" fill="#c7ad87" stroke="#9e825a" stroke-width="1.5"/>
+                    <!-- Wicker Collar Basket -->
+                    <path d="M-58 8 L58 8 L68 54 Q0 68 -68 54 Z" fill="url(#wickerGrad)" stroke="#694524" stroke-width="2"/>
+                    <path d="M-60 18 Q0 28 60 18" fill="none" stroke="#6d4826" stroke-width="2" opacity="0.5"/>
+                    <path d="M-63 31 Q0 42 63 31" fill="none" stroke="#6d4826" stroke-width="2" opacity="0.5"/>
+                    <path d="M-66 44 Q0 56 66 44" fill="none" stroke="#6d4826" stroke-width="2" opacity="0.5"/>
+                    <ellipse cx="0" cy="8" rx="58" ry="8" fill="#8b6239" stroke="#694524" stroke-width="2"/>
+                </g>
+
+                <!-- Layered Evergreen Boughs -->
+                <!-- Bottom tier -->
+                <path d="M600 326 L422 508 Q600 544 778 508 Z" fill="url(#foliageDark)"/>
+                <path d="M600 332 L438 498 Q600 532 762 498 Z" fill="url(#foliageMid)" opacity="0.88"/>
+                <!-- Lower-mid tier -->
+                <path d="M600 262 L448 424 Q600 456 752 424 Z" fill="url(#foliageDark)"/>
+                <path d="M600 268 L462 414 Q600 444 738 414 Z" fill="url(#foliageMid)" opacity="0.92"/>
+                <!-- Upper-mid tier -->
+                <path d="M600 202 L478 342 Q600 368 722 342 Z" fill="url(#foliageDark)"/>
+                <path d="M600 208 L492 332 Q600 356 708 332 Z" fill="url(#foliageLight)" opacity="0.88"/>
+                <!-- Top tier -->
+                <path d="M600 144 L512 260 Q600 282 688 260 Z" fill="url(#foliageMid)"/>
+                <path d="M600 148 L526 250 Q600 270 674 250 Z" fill="url(#foliageLight)" opacity="0.92"/>
+
+                <!-- Warm garland ribbons -->
+                <g fill="none" stroke="#d8b05c" stroke-width="2.5" stroke-linecap="round" opacity="0.72">
+                    <path d="M542 222 Q602 254 660 220"/>
+                    <path d="M506 296 Q604 342 696 292"/>
+                    <path d="M474 378 Q602 436 728 374"/>
+                    <path d="M446 462 Q604 526 756 456"/>
+                </g>
+
+                <!-- Matte vintage ornaments -->
+                <g>
+                    <circle cx="556" cy="244" r="8" fill="#a83a36"/>
+                    <circle cx="642" cy="238" r="7.5" fill="#d9b25f"/>
+                    <circle cx="588" cy="296" r="9" fill="#c75447"/>
+                    <circle cx="662" cy="316" r="8.5" fill="#a83a36"/>
+                    <circle cx="526" cy="322" r="8" fill="#d9b25f"/>
+                    <circle cx="554" cy="390" r="10" fill="#a83a36"/>
+                    <circle cx="632" cy="382" r="9.5" fill="#d9b25f"/>
+                    <circle cx="696" cy="404" r="8.5" fill="#c75447"/>
+                    <circle cx="496" cy="410" r="8.5" fill="#d9b25f"/>
+                    <circle cx="516" cy="472" r="10.5" fill="#a83a36"/>
+                    <circle cx="598" cy="466" r="11" fill="#d9b25f"/>
+                    <circle cx="678" cy="476" r="10" fill="#c75447"/>
+                    <circle cx="728" cy="482" r="9" fill="#d9b25f"/>
+                    <circle cx="468" cy="486" r="9" fill="#c75447"/>
+                </g>
+
+                <!-- Tree Fairy Lights (populated & controlled via JS) -->
+                <g id="treeLightsGroup"></g>
+
+                <!-- Antique Brass Star Topper (Fixed, NO wobble) -->
+                <g id="treeStar" class="star-clickable" transform="translate(600, 128)" onclick="cycleLightMode(event)" role="button" aria-label="Toggle tree lights">
+                    <circle class="star-aura" cx="0" cy="0" r="36" fill="#ffe7a3" opacity="0.52"/>
+                    <path d="M0 -30 L8.5 -10 L30 -8 L13.5 6.5 L18.5 28 L0 16 L-18.5 28 L-13.5 6.5 L-30 -8 L-8.5 -10 Z"
+                          fill="url(#brassGrad)" stroke="#9e6d1c" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M0 -20 L5.5 -6.5 L20 -5 L9 4 L12 18 L0 10 L-12 18 L-9 4 L-20 -5 L-5.5 -6.5 Z"
+                          fill="#fff3c4" opacity="0.55"/>
+                </g>
+            </g>
+
+            <!-- =========================================================
+                 DECORATIVE BACKGROUND PRESENTS (COMPLETE LIDS & RIBBONS)
+            ========================================================= -->
+            <g id="decorativeGifts">
+                <!-- Back left tall green box -->
+                <g transform="translate(418, 496)">
+                    <ellipse cx="32" cy="70" rx="38" ry="8" fill="rgba(42,28,14,0.22)"/>
+                    <rect x="0" y="10" width="64" height="58" rx="3" fill="#4f6d58" stroke="#364c3d" stroke-width="1.5"/>
+                    <rect x="27" y="10" width="10" height="58" fill="#d8b25f"/>
+                    <rect x="-4" y="0" width="72" height="14" rx="2" fill="#5e7f68" stroke="#364c3d" stroke-width="1.5"/>
+                    <rect x="27" y="0" width="10" height="14" fill="#e5c273"/>
+                    <path d="M32 0 C22 -12, 12 -4, 32 0 C52 -4, 42 -12, 32 0 Z" fill="#e5c273" stroke="#9e7a2b" stroke-width="1"/>
+                </g>
+
+                <!-- Back right burgundy box -->
+                <g transform="translate(722, 498)">
+                    <ellipse cx="36" cy="68" rx="42" ry="8" fill="rgba(42,28,14,0.22)"/>
+                    <rect x="0" y="12" width="72" height="54" rx="3" fill="#7d3b38" stroke="#542523" stroke-width="1.5"/>
+                    <rect x="30" y="12" width="12" height="54" fill="#e6cfa4"/>
+                    <rect x="-4" y="0" width="80" height="15" rx="2" fill="#924642" stroke="#542523" stroke-width="1.5"/>
+                    <rect x="30" y="0" width="12" height="15" fill="#f0dcb6"/>
+                    <path d="M36 0 C24 -12, 14 -3, 36 0 C58 -3, 48 -12, 36 0 Z" fill="#f0dcb6" stroke="#a68c60" stroke-width="1"/>
+                </g>
+
+                <!-- Far left cream box -->
+                <g transform="translate(362, 530)">
+                    <ellipse cx="26" cy="48" rx="32" ry="7" fill="rgba(42,28,14,0.2)"/>
+                    <rect x="0" y="10" width="52" height="36" rx="3" fill="#dfd2bc" stroke="#a89476" stroke-width="1.5"/>
+                    <rect x="21" y="10" width="10" height="36" fill="#9d3c37"/>
+                    <rect x="-3" y="0" width="58" height="12" rx="2" fill="#ebe0cd" stroke="#a89476" stroke-width="1.5"/>
+                    <rect x="21" y="0" width="10" height="12" fill="#b44640"/>
+                </g>
+
+                <!-- Far right sage box -->
+                <g transform="translate(792, 526)">
+                    <ellipse cx="28" cy="52" rx="34" ry="7" fill="rgba(42,28,14,0.2)"/>
+                    <rect x="0" y="10" width="56" height="40" rx="3" fill="#7c917e" stroke="#546656" stroke-width="1.5"/>
+                    <rect x="23" y="10" width="10" height="40" fill="#d9a64e"/>
+                    <rect x="-3" y="0" width="62" height="12" rx="2" fill="#8ea490" stroke="#546656" stroke-width="1.5"/>
+                    <rect x="23" y="0" width="10" height="12" fill="#e6b762"/>
+                </g>
+            </g>
+
+            <!-- =========================================================
+                 6 CLICKABLE GLOWING PRESENTS (FOREGROUND)
+            ========================================================= -->
+            <g id="clickableGifts">
+                <!-- Gift 1: Crimson Gold -->
+                <g class="gift-clickable" data-gift-id="gift1" transform="translate(414, 548)" onclick="openGift('gift1', event)">
+                    <ellipse class="gift-ring" cx="36" cy="64" rx="46" ry="12" fill="rgba(248,206,108,0.45)"/>
+                    <rect x="0" y="14" width="72" height="48" rx="3" fill="#9e3632" stroke="#661e1b" stroke-width="1.6"/>
+                    <rect x="30" y="14" width="12" height="48" fill="#e4b85b"/>
+                    <g class="gift-lid">
+                        <rect x="-4" y="2" width="80" height="14" rx="2" fill="#b8423d" stroke="#661e1b" stroke-width="1.6"/>
+                        <rect x="30" y="2" width="12" height="14" fill="#f0ca75"/>
+                        <path d="M36 2 C22 -14, 10 -2, 36 2 C62 -2, 50 -14, 36 2 Z" fill="#f0ca75" stroke="#9e7420" stroke-width="1.2"/>
+                    </g>
+                    <path class="gift-sparkle" d="M-8 6 L-5 1 L-2 6 L-5 11 Z" fill="#fff4c4"/>
+                </g>
+
+                <!-- Gift 2: Forest Cream -->
+                <g class="gift-clickable" data-gift-id="gift2" transform="translate(494, 562)" onclick="openGift('gift2', event)">
+                    <ellipse class="gift-ring" cx="34" cy="58" rx="44" ry="11" fill="rgba(248,206,108,0.45)"/>
+                    <rect x="0" y="12" width="68" height="44" rx="3" fill="#2f5942" stroke="#1b3627" stroke-width="1.6"/>
+                    <rect x="28" y="12" width="12" height="44" fill="#f0e1c4"/>
+                    <g class="gift-lid">
+                        <rect x="-4" y="0" width="76" height="14" rx="2" fill="#3a6d51" stroke="#1b3627" stroke-width="1.6"/>
+                        <rect x="28" y="0" width="12" height="14" fill="#faf0dc"/>
+                        <path d="M34 0 C22 -13, 12 -2, 34 0 C56 -2, 46 -13, 34 0 Z" fill="#faf0dc" stroke="#b5a17e" stroke-width="1.2"/>
+                    </g>
+                    <path class="gift-sparkle" d="M72 4 L75 -1 L78 4 L75 9 Z" fill="#fff4c4"/>
+                </g>
+
+                <!-- Gift 3: Warm Cream & Crimson (Front Center Left) -->
+                <g class="gift-clickable" data-gift-id="gift3" transform="translate(568, 574)" onclick="openGift('gift3', event)">
+                    <ellipse class="gift-ring" cx="32" cy="52" rx="42" ry="10" fill="rgba(248,206,108,0.48)"/>
+                    <rect x="0" y="12" width="64" height="38" rx="3" fill="#efe3cf" stroke="#a68e6c" stroke-width="1.6"/>
+                    <rect x="27" y="12" width="10" height="38" fill="#a83632"/>
+                    <g class="gift-lid">
+                        <rect x="-4" y="0" width="72" height="14" rx="2" fill="#f7eedd" stroke="#a68e6c" stroke-width="1.6"/>
+                        <rect x="27" y="0" width="10" height="14" fill="#bd423d"/>
+                        <path d="M32 0 C19 -12, 9 -1, 32 0 C55 -1, 45 -12, 32 0 Z" fill="#bd423d" stroke="#75201d" stroke-width="1.2"/>
+                    </g>
+                    <path class="gift-sparkle" d="M-6 2 L-3 -3 L0 2 L-3 7 Z" fill="#fff4c4"/>
+                </g>
+
+                <!-- Gift 4: Mustard Gold & Pine -->
+                <g class="gift-clickable" data-gift-id="gift4" transform="translate(640, 562)" onclick="openGift('gift4', event)">
+                    <ellipse class="gift-ring" cx="33" cy="58" rx="43" ry="11" fill="rgba(248,206,108,0.45)"/>
+                    <rect x="0" y="12" width="66" height="44" rx="3" fill="#c99b44" stroke="#85611e" stroke-width="1.6"/>
+                    <rect x="27" y="12" width="12" height="44" fill="#2e543f"/>
+                    <g class="gift-lid">
+                        <rect x="-4" y="0" width="74" height="14" rx="2" fill="#d9ad58" stroke="#85611e" stroke-width="1.6"/>
+                        <rect x="27" y="0" width="12" height="14" fill="#3a6b50"/>
+                        <path d="M33 0 C21 -12, 11 -1, 33 0 C55 -1, 45 -12, 33 0 Z" fill="#3a6b50" stroke="#1e3829" stroke-width="1.2"/>
+                    </g>
+                    <path class="gift-sparkle" d="M70 0 L73 -5 L76 0 L73 5 Z" fill="#fff4c4"/>
+                </g>
+
+                <!-- Gift 5: Terracotta & Cream -->
+                <g class="gift-clickable" data-gift-id="gift5" transform="translate(716, 548)" onclick="openGift('gift5', event)">
+                    <ellipse class="gift-ring" cx="36" cy="64" rx="46" ry="12" fill="rgba(248,206,108,0.45)"/>
+                    <rect x="0" y="14" width="72" height="48" rx="3" fill="#a8553d" stroke="#6b3020" stroke-width="1.6"/>
+                    <rect x="30" y="14" width="12" height="48" fill="#f2e4cb"/>
+                    <g class="gift-lid">
+                        <rect x="-4" y="2" width="80" height="14" rx="2" fill="#bd644a" stroke="#6b3020" stroke-width="1.6"/>
+                        <rect x="30" y="2" width="12" height="14" fill="#faf0dd"/>
+                        <path d="M36 2 C22 -14, 10 -2, 36 2 C62 -2, 50 -14, 36 2 Z" fill="#faf0dd" stroke="#b09a76" stroke-width="1.2"/>
+                    </g>
+                    <path class="gift-sparkle" d="M76 6 L79 1 L82 6 L79 11 Z" fill="#fff4c4"/>
+                </g>
+
+                <!-- Gift 6: Deep Navy & Gold (Left Edge Accent) -->
+                <g class="gift-clickable" data-gift-id="gift6" transform="translate(328, 566)" onclick="openGift('gift6', event)">
+                    <ellipse class="gift-ring" cx="32" cy="54" rx="40" ry="10" fill="rgba(248,206,108,0.45)"/>
+                    <rect x="0" y="12" width="64" height="40" rx="3" fill="#314459" stroke="#1c2938" stroke-width="1.6"/>
+                    <rect x="27" y="12" width="10" height="40" fill="#e5b85d"/>
+                    <g class="gift-lid">
+                        <rect x="-4" y="0" width="72" height="14" rx="2" fill="#3d546d" stroke="#1c2938" stroke-width="1.6"/>
+                        <rect x="27" y="0" width="10" height="14" fill="#f0ca75"/>
+                        <path d="M32 0 C20 -12, 10 -1, 32 0 C54 -1, 44 -12, 32 0 Z" fill="#f0ca75" stroke="#9e7420" stroke-width="1.2"/>
+                    </g>
+                    <path class="gift-sparkle" d="M-8 4 L-5 -1 L-2 4 L-5 9 Z" fill="#fff4c4"/>
+                </g>
+            </g>
+
+            <!-- =========================================================
+                 WALNUT SIDE TABLE & WOODEN MUSIC BOX (DESKTOP/TABLET)
+            ========================================================= -->
+            <g id="sideTableGroup" transform="translate(955, 456)">
+                <!-- Table floor shadow -->
+                <ellipse cx="64" cy="148" rx="68" ry="12" fill="rgba(48,32,18,0.22)"/>
+                <!-- Table legs -->
+                <rect x="14" y="24" width="10" height="122" rx="2" fill="#5e3b22"/>
+                <rect x="104" y="24" width="10" height="122" rx="2" fill="#5e3b22"/>
+                <rect x="20" y="96" width="88" height="8" fill="#4f311b"/>
+                <!-- Table top -->
+                <rect x="-6" y="10" width="140" height="18" rx="4" fill="#7c4f2e" stroke="#4d2f1a" stroke-width="1.8"/>
+                <ellipse cx="64" cy="10" rx="66" ry="7" fill="#8f5d38"/>
+
+                <!-- Wooden & Brass Music Box -->
+                <g id="musicBox" class="music-box-group" transform="translate(64, -18)" onclick="toggleMusicBox(event)" role="button" aria-label="Toggle music box">
+                    <ellipse cx="0" cy="28" rx="48" ry="7" fill="rgba(34,20,10,0.3)"/>
+                    <!-- Box body -->
+                    <rect x="-42" y="-18" width="84" height="46" rx="4" fill="url(#woodBoxGrad)" stroke="#3e2412" stroke-width="1.8"/>
+                    <!-- Brass trim -->
+                    <rect x="-42" y="-2" width="84" height="4" fill="#d9ad52"/>
+                    <circle cx="0" cy="10" r="5" fill="#e5bd66" stroke="#7d5918" stroke-width="1"/>
+                    <!-- Slightly hinged lid -->
+                    <rect x="-44" y="-26" width="88" height="10" rx="3" fill="#9c6740" stroke="#3e2412" stroke-width="1.8"/>
+                    <!-- Brass Winder Key (Anchored socket + rotating bow around local 0,0) -->
+                    <g transform="translate(46, 4)">
+                        <rect x="-6" y="-3" width="10" height="6" rx="2" fill="#d9ad52" stroke="#7d5918" stroke-width="1"/>
+                        <g class="winder-bow">
+                            <circle cx="6" cy="0" r="3" fill="#f0cb75" stroke="#7d5918" stroke-width="1"/>
+                            <path d="M6 0 C12 -10, 20 -6, 14 0 C20 6, 12 10, 6 0 Z" fill="#f0cb75" stroke="#7d5918" stroke-width="1.2"/>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </svg>
+    </main>
+
+    <!-- Mobile swipe hint -->
+    <div class="swipe-hint" id="swipeHint">← swipe to look around →</div>
+
+    <!-- Polaroid Modal -->
+    <div id="polaroidModal" onclick="handleModalBackdropClick(event)">
+        <div class="polaroid-card" onclick="event.stopPropagation()">
+            <button onclick="closePolaroidModal()" aria-label="Close" style="position:absolute; top:10px; right:10px; width:30px; height:30px; border-radius:999px; border:none; background:rgba(60,47,36,0.1); color:#3c2f24; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2;">×</button>
+            <div style="width:100%; aspect-ratio:1/1; background:#e7dfd1; border-radius:3px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center;">
+                <img id="polaroidImg" src="" alt="Holiday memory" style="width:100%; height:100%; object-fit:cover; display:none;" />
+                <label id="polaroidPlaceholder" for="photoUpload" style="cursor:pointer; text-align:center; padding:16px; color:#7a634b; font-size:0.85rem;">
+                    <div style="font-size:1.8rem; margin-bottom:6px;">📷</div>
+                    tap to add a photo
+                </label>
+                <input id="photoUpload" type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)" />
+            </div>
+            <textarea id="polaroidNote" class="polaroid-note" placeholder="write a cozy note..." oninput="saveCurrentNote()"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                <label for="photoUpload" style="font-size:0.75rem; color:#7c5d43; cursor:pointer; text-decoration:underline;">change photo</label>
+                <span id="polaroidTag" style="font-size:0.72rem; color:#9a8268; letter-spacing:0.06em;"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
         /* =========================================================
            1. GINGERBREAD LOADING SCREEN
         ========================================================= */
@@ -74,7 +837,6 @@
             if (loaderDismissed) return;
             loaderDismissed = true;
             document.getElementById('loadingScreen').classList.add('hidden-loader');
-            // On mobile (iOS/Android), tapping "tap to enter" is a user gesture so we can start music immediately
             if (fromUserTap) {
                 startMusicBox();
             }
@@ -82,7 +844,7 @@
         setTimeout(() => dismissLoader(false), 1850);
 
         /* =========================================================
-           1B. EVENLY SPREAD FULL-SCREEN SNOWFLAKES (ORGANIC)
+           2. EVENLY SPREAD FULL-SCREEN SNOWFALL (ORGANIC)
         ========================================================= */
         (function spawnSpreadSnowflakes() {
             const container = document.getElementById('snowLayer');
@@ -94,7 +856,6 @@
                 flake.className = 'snowflake-item';
                 const depth = Math.random();
                 if (depth < 0.35) flake.classList.add('is-soft');
-                // Stratified random horizontal position so snow spreads naturally across the entire screen
                 const leftPct = ((i + Math.random() * 0.9) / count) * 100;
                 const sizePx = depth < 0.35 ? (3 + Math.random() * 4) : (4 + Math.random() * 6.5);
                 const duration = depth < 0.35 ? (16 + Math.random() * 10) : (10 + Math.random() * 11);
@@ -110,4 +871,321 @@
                 container.appendChild(flake);
             }
         })();
-<!-- ... existing code ... -->
+
+        /* =========================================================
+           3. MOBILE SCROLLER CENTERING & SWIPE HINT
+        ========================================================= */
+        const sceneScroll = document.getElementById('sceneScroll');
+        const swipeHint = document.getElementById('swipeHint');
+
+        function centerTreeOnMobile() {
+            if (!sceneScroll) return;
+            if (window.innerWidth <= 900 && window.innerHeight > window.innerWidth) {
+                const maxScroll = sceneScroll.scrollWidth - sceneScroll.clientWidth;
+                if (maxScroll > 0) {
+                    sceneScroll.scrollLeft = maxScroll * 0.5;
+                }
+            }
+        }
+        window.addEventListener('load', centerTreeOnMobile);
+        window.addEventListener('resize', centerTreeOnMobile);
+        if (sceneScroll) {
+            sceneScroll.addEventListener('scroll', () => {
+                if (swipeHint) swipeHint.classList.add('hidden-hint');
+            }, { passive: true, once: true });
+        }
+
+        /* =========================================================
+           4. TREE LIGHTS (5 DISTINCT MODES, NO TOAST)
+        ========================================================= */
+        const BULB_COORDS = [
+            [600, 178], [568, 212], [632, 210],
+            [544, 246], [600, 250], [658, 244],
+            [518, 286], [566, 294], [628, 290], [682, 284],
+            [498, 336], [548, 344], [602, 342], [656, 340], [704, 334],
+            [474, 392], [526, 404], [582, 406], [640, 402], [692, 396], [732, 390],
+            [452, 456], [504, 468], [560, 474], [618, 472], [674, 466], [728, 458], [756, 448],
+            [482, 502], [546, 512], [610, 514], [676, 508], [732, 498]
+        ];
+        const MULTI_COLORS = ['#ff6b6b', '#ffd166', '#4ecdc4', '#a8dadc', '#f7a072'];
+        const LIGHT_MODES = ['amber', 'twinkle', 'multi', 'cascade', 'off'];
+        let currentLightModeIndex = 0;
+
+        function renderTreeLights() {
+            const group = document.getElementById('treeLightsGroup');
+            if (!group) return;
+            group.innerHTML = '';
+            const mode = LIGHT_MODES[currentLightModeIndex];
+            group.className.baseVal = '';
+            if (mode === 'twinkle') group.classList.add('lights-twinkle');
+            if (mode === 'cascade') group.classList.add('lights-cascade');
+            if (mode === 'off') group.classList.add('lights-off');
+
+            BULB_COORDS.forEach(([cx, cy], idx) => {
+                const bulbWrap = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                bulbWrap.setAttribute('class', 'bulb-item');
+                if (mode === 'cascade') {
+                    bulbWrap.style.animationDelay = `${(idx % 6) * 0.22}s`;
+                }
+                const color = mode === 'multi'
+                    ? MULTI_COLORS[idx % MULTI_COLORS.length]
+                    : (mode === 'cascade' ? '#ffe082' : '#ffd573');
+
+                const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                halo.setAttribute('cx', cx);
+                halo.setAttribute('cy', cy);
+                halo.setAttribute('r', mode === 'multi' ? '12' : '11');
+                halo.setAttribute('fill', color);
+                halo.setAttribute('opacity', '0.32');
+                halo.setAttribute('class', 'bulb-halo');
+
+                const core = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                core.setAttribute('cx', cx);
+                core.setAttribute('cy', cy);
+                core.setAttribute('r', '4.2');
+                core.setAttribute('fill', mode === 'off' ? '#6a5f53' : '#fff7dc');
+                core.setAttribute('class', 'bulb-glow');
+
+                bulbWrap.appendChild(halo);
+                bulbWrap.appendChild(core);
+                group.appendChild(bulbWrap);
+            });
+
+            const starAura = document.querySelector('.star-aura');
+            if (starAura) {
+                starAura.style.opacity = mode === 'off' ? '0.1' : (mode === 'twinkle' ? '0.68' : '0.52');
+            }
+        }
+        function cycleLightMode(event) {
+            if (event) event.stopPropagation();
+            currentLightModeIndex = (currentLightModeIndex + 1) % LIGHT_MODES.length;
+            renderTreeLights();
+        }
+        renderTreeLights();
+
+        /* =========================================================
+           5. MUSIC BOX: ./music.mp3 + WEB AUDIO CELESTA FALLBACK
+        ========================================================= */
+        const bgAudio = document.getElementById('bgMusic');
+        const musicBoxEl = document.getElementById('musicBox');
+        let isPlaying = false;
+        let usingFallback = false;
+        let audioCtx = null;
+        let fallbackInterval = null;
+        let melodyStep = 0;
+
+        // Cozy music box fallback notes (Hz) if music.mp3 is unavailable
+        const FALLBACK_NOTES = [
+            523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+            523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 0
+        ];
+
+        function playCelestaNote(freq) {
+            if (!audioCtx || freq <= 0) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 1.2);
+        }
+
+        function startFallbackMelody() {
+            usingFallback = true;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                if (fallbackInterval) clearInterval(fallbackInterval);
+                melodyStep = 0;
+                fallbackInterval = setInterval(() => {
+                    if (!isPlaying) return;
+                    playCelestaNote(FALLBACK_NOTES[melodyStep % FALLBACK_NOTES.length]);
+                    melodyStep++;
+                }, 460);
+            } catch (e) {
+                console.warn('Web Audio fallback error:', e);
+            }
+        }
+
+        function stopFallbackMelody() {
+            if (fallbackInterval) {
+                clearInterval(fallbackInterval);
+                fallbackInterval = null;
+            }
+        }
+
+        function startMusicBox() {
+            if (isPlaying) return;
+            isPlaying = true;
+            if (musicBoxEl) musicBoxEl.classList.add('is-playing');
+
+            if (usingFallback) {
+                startFallbackMelody();
+                return;
+            }
+
+            if (bgAudio) {
+                bgAudio.play().catch((err) => {
+                    // Only switch to fallback if the file genuinely failed to load, not on autoplay block
+                    if (err && err.name === 'NotAllowedError') {
+                        isPlaying = false;
+                        if (musicBoxEl) musicBoxEl.classList.remove('is-playing');
+                    } else {
+                        startFallbackMelody();
+                    }
+                });
+            } else {
+                startFallbackMelody();
+            }
+        }
+
+        function stopMusicBox() {
+            isPlaying = false;
+            if (musicBoxEl) musicBoxEl.classList.remove('is-playing');
+            if (bgAudio) bgAudio.pause();
+            stopFallbackMelody();
+        }
+
+        function toggleMusicBox(event) {
+            if (event) event.stopPropagation();
+            if (isPlaying) {
+                stopMusicBox();
+            } else {
+                startMusicBox();
+            }
+        }
+
+        // First-gesture audio unlock for iOS Safari, Chrome, and Samsung Internet
+        function unlockOnFirstGesture() {
+            if (!isPlaying) startMusicBox();
+            window.removeEventListener('pointerdown', unlockOnFirstGesture);
+            window.removeEventListener('touchstart', unlockOnFirstGesture);
+            window.removeEventListener('click', unlockOnFirstGesture);
+        }
+        window.addEventListener('pointerdown', unlockOnFirstGesture, { passive: true });
+        window.addEventListener('touchstart', unlockOnFirstGesture, { passive: true });
+        window.addEventListener('click', unlockOnFirstGesture, { passive: true });
+
+        /* =========================================================
+           6. GIFTS & LOCALSTORAGE POLAROID MODAL (CLEAN CLOSE)
+        ========================================================= */
+        const STORAGE_KEY = 'merry_xmas_gifts_v2';
+        let giftsData = loadGiftsData();
+        let activeGiftId = null;
+        let openTimer = null;
+
+        function loadGiftsData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function persistGiftsData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(giftsData));
+            } catch (e) {
+                console.warn('Could not save gift data:', e);
+            }
+        }
+
+        function openGift(giftId, event) {
+            if (event) event.stopPropagation();
+            if (activeGiftId === giftId) {
+                closePolaroidModal();
+                return;
+            }
+            // Close any previously open gift lid cleanly
+            document.querySelectorAll('.gift-clickable.is-open').forEach((el) => {
+                el.classList.remove('is-open');
+            });
+            if (openTimer) {
+                clearTimeout(openTimer);
+                openTimer = null;
+            }
+
+            activeGiftId = giftId;
+            const giftEl = document.querySelector(`.gift-clickable[data-gift-id="${giftId}"]`);
+            if (giftEl) giftEl.classList.add('is-open');
+
+            const data = giftsData[giftId] || { img: '', note: '' };
+            const imgEl = document.getElementById('polaroidImg');
+            const placeholderEl = document.getElementById('polaroidPlaceholder');
+            const noteEl = document.getElementById('polaroidNote');
+            const tagEl = document.getElementById('polaroidTag');
+
+            if (data.img) {
+                imgEl.src = data.img;
+                imgEl.style.display = 'block';
+                placeholderEl.style.display = 'none';
+            } else {
+                imgEl.src = '';
+                imgEl.style.display = 'none';
+                placeholderEl.style.display = 'block';
+            }
+            noteEl.value = data.note || '';
+            tagEl.textContent = `gift ${giftId.replace('gift', '#')}`;
+
+            openTimer = setTimeout(() => {
+                document.getElementById('polaroidModal').classList.add('open');
+            }, 180);
+        }
+
+        function closePolaroidModal() {
+            if (openTimer) {
+                clearTimeout(openTimer);
+                openTimer = null;
+            }
+            document.getElementById('polaroidModal').classList.remove('open');
+            document.querySelectorAll('.gift-clickable.is-open').forEach((el) => {
+                el.classList.remove('is-open');
+            });
+            activeGiftId = null;
+        }
+
+        function handleModalBackdropClick(event) {
+            if (event.target.id === 'polaroidModal') {
+                closePolaroidModal();
+            }
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file || !activeGiftId) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const dataUrl = e.target.result;
+                if (!giftsData[activeGiftId]) giftsData[activeGiftId] = { img: '', note: '' };
+                giftsData[activeGiftId].img = dataUrl;
+                persistGiftsData();
+                const imgEl = document.getElementById('polaroidImg');
+                const placeholderEl = document.getElementById('polaroidPlaceholder');
+                imgEl.src = dataUrl;
+                imgEl.style.display = 'block';
+                placeholderEl.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function saveCurrentNote() {
+            if (!activeGiftId) return;
+            if (!giftsData[activeGiftId]) giftsData[activeGiftId] = { img: '', note: '' };
+            giftsData[activeGiftId].note = document.getElementById('polaroidNote').value;
+            persistGiftsData();
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePolaroidModal();
+        });
+    </script>
+</body>
+</html>
