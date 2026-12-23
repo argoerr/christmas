@@ -299,10 +299,11 @@
             cursor: pointer;
             touch-action: pan-x pan-y;
             animation: giftPulseGlow 2.4s ease-in-out infinite;
-            transition: transform 0.25s ease;
+            transition: filter 0.22s ease;
         }
         .gift-clickable:hover {
-            transform: translateY(-3px);
+            animation-play-state: paused;
+            filter: drop-shadow(0 0 14px rgba(255, 224, 130, 1)) drop-shadow(0 0 26px rgba(245, 186, 72, 0.72));
         }
         @keyframes giftPulseGlow {
             0%, 100% {
