@@ -1118,10 +1118,17 @@
             if (!usingFallback) {
                 const playPromise = bgAudio.play();
                 if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(() => {
-                        usingFallback = true;
-                        initAudioCtx();
-                        scheduleNextNote();
+                    playPromise.catch((err) => {
+                        if (err && err.name === 'NotAllowedError') {
+                            // Browser blocked autoplay before user gesture: keep music.mp3 ready
+                            // and reset state so the first tap/click plays it properly.
+                            pauseMusicBox();
+                        } else {
+                            // File genuinely missing or unplayable: fall back to celesta
+                            usingFallback = true;
+                            initAudioCtx();
+                            scheduleNextNote();
+                        }
                     });
                 }
             } else {
